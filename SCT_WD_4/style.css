@@ -1,0 +1,251 @@
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 30px 20px;
+      color: white;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.2rem;
+      color: #00d4ff;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+
+    .add-form {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .add-form input[type="text"],
+    .add-form input[type="datetime-local"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    .add-form input:focus { border-color: #00d4ff; }
+    .add-form input::placeholder { color: #888; }
+
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    .add-form button {
+      width: 100%;
+      padding: 13px;
+      background: #00d4ff;
+      color: #1a1a2e;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .add-form button:hover { transform: scale(1.02); }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: #aaa;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.25s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #00d4ff;
+      border-color: #00d4ff;
+      color: #1a1a2e;
+      font-weight: bold;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      color: #ccc;
+      flex: 1;
+      text-align: center;
+    }
+
+    .stat span { display: block; font-size: 1.8rem; font-weight: bold; color: #00d4ff; }
+
+    #taskList { display: flex; flex-direction: column; gap: 12px; }
+
+    .task-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: transform 0.2s, opacity 0.3s;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item:hover { transform: translateY(-2px); }
+
+    .task-item.completed { opacity: 0.5; }
+    .task-item.completed .task-title { text-decoration: line-through; color: #888; }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #00d4ff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.2s;
+    }
+
+    .task-item.completed .task-check {
+      background: #00d4ff;
+      border-color: #00d4ff;
+    }
+
+    .task-check::after {
+      content: '✓';
+      color: white;
+      font-size: 0.75rem;
+      display: none;
+    }
+
+    .task-item.completed .task-check::after { display: block; }
+
+    .task-info { flex: 1; }
+    .task-title { font-size: 1rem; margin-bottom: 5px; word-break: break-word; }
+    .task-datetime { font-size: 0.8rem; color: #888; }
+    .task-datetime.overdue { color: #ff6b6b; }
+
+    .task-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+      font-weight: bold;
+    }
+
+    .action-btn:hover { transform: scale(1.08); }
+    .edit-btn   { background: #6c5ce7; color: white; }
+    .delete-btn { background: #ff6b6b; color: white; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1a2e;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .modal h3 { color: #00d4ff; margin-bottom: 20px; font-size: 1.3rem; }
+
+    .modal input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal input:focus { border-color: #00d4ff; }
+
+    .modal-btns { display: flex; gap: 12px; }
+
+    .modal-btns button {
+      flex: 1; padding: 12px;
+      border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: bold;
+      cursor: pointer; transition: transform 0.2s;
+    }
+
+    .modal-btns button:hover { transform: scale(1.03); }
+    #saveEditBtn   { background: #00d4ff; color: #1a1a2e; }
+    #cancelEditBtn { background: rgba(255,255,255,0.1); color: white; }
+
+    .empty {
+      text-align: center;
+      color: #666;
+      padding: 40px;
+      font-size: 1rem;
+    }

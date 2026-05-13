@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <h1>📝 To-Do App</h1>
+  <p class="subtitle">Stay organized, stay productive.</p>
+
+  <div class="add-form">
+    <input type="text" id="taskInput" placeholder="Enter a new task..." />
+    <input type="datetime-local" id="taskDatetime" />
+    <button onclick="addTask()">+ Add Task</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span id="totalCount">0</span>Total</div>
+    <div class="stat"><span id="pendingCount">0</span>Pending</div>
+    <div class="stat"><span id="doneCount">0</span>Completed</div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('completed', this)">Completed</button>
+  </div>
+
+  <div id="taskList"></div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Task</h3>
+    <input type="text" id="editInput" placeholder="Task title..." />
+    <input type="datetime-local" id="editDatetime" />
+    <div class="modal-btns">
+      <button id="cancelEditBtn" onclick="closeModal()">Cancel</button>
+      <button id="saveEditBtn"   onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('sct_tasks') || '[]');
+  let currentFilter = 'all';
+  let editingId = null;
+
+  function saveTasks() {
+    localStorage.setItem('sct_tasks', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const datetime = document.getElementById('taskDatetime');
+    const title = input.value.trim();
+    if (!title) { input.focus(); return; }
+
+    const task = {
+      id: Date.now(),
+      title,
+      datetime: datetime.value,
+      completed: false
+    };
+
+    tasks.unshift(task);
+    saveTasks();
+    renderTasks();
+    input.value = '';
+    datetime.value = '';
+    input.focus();
+  }
+
+  document.getElementById('taskInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  function toggleComplete(id) {
+    tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+    saveTasks();
+    renderTasks();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    renderTasks();
+  }
+
+  function openEdit(id) {
+    const task = tasks.find(t => t.id === id);
+    editingId = id;
+    document.getElementById('editInput').value = task.title;
+    document.getElementById('editDatetime').value = task.datetime || '';
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    const title = document.getElementById('editInput').value.trim();
+    const datetime = document.getElementById('editDatetime').value;
+    if (!title) return;
+    tasks = tasks.map(t => t.id === editingId ? { ...t, title, datetime } : t);
+    saveTasks();
+    renderTasks();
+    closeModal();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks();
+  }
+
+  function formatDatetime(dt) {
+    if (!dt) return '';
+    const d = new Date(dt);
+    return d.toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function isOverdue(dt) {
+    if (!dt) return false;
+    return new Date(dt) < new Date();
+  }
+
+  function renderTasks() {
+    const list = document.getElementById('taskList');
+    let filtered = tasks;
+
+    if (currentFilter === 'pending')   filtered = tasks.filter(t => !t.completed);
+    if (currentFilter === 'completed') filtered = tasks.filter(t => t.completed);
+
+    document.getElementById('totalCount').textContent   = tasks.length;
+    document.getElementById('pendingCount').textContent = tasks.filter(t => !t.completed).length;
+    document.getElementById('doneCount').textContent    = tasks.filter(t =>  t.completed).length;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty">
+        ${currentFilter === 'completed' ? '😊 No completed tasks yet.' :
+          currentFilter === 'pending'   ? '🎉 No pending tasks!' :
+          '📋 No tasks yet. Add your first task!'}
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(task => `
+      <div class="task-item ${task.completed ? 'completed' : ''}">
+        <div class="task-check" onclick="toggleComplete(${task.id})"></div>
+        <div class="task-info">
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          ${task.datetime ? `
+            <div class="task-datetime ${!task.completed && isOverdue(task.datetime) ? 'overdue' : ''}">
+              📅 ${formatDatetime(task.datetime)}
+              ${!task.completed && isOverdue(task.datetime) ? ' ⚠️ Overdue' : ''}
+            </div>` : ''}
+        </div>
+        <div class="task-actions">
+          <button class="action-btn edit-btn" onclick="openEdit(${task.id})">✏️ Edit</button>
+          <button class="action-btn delete-btn" onclick="deleteTask(${task.id})">🗑️ Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  renderTasks();
+</script>
+</body>
+</html>
